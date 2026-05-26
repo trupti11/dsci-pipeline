@@ -1,0 +1,19 @@
+# Lambda container image for the on-demand simplifier.
+# Build:  docker build -t dsci-simplifier -f deploy/Dockerfile.simplifier .
+
+FROM public.ecr.aws/lambda/python:3.12
+
+# Lighter deps — simplifier doesn't extract PDFs (the scraper already did)
+# but we still need lxml for the rare case we re-parse, and tiktoken / openai / anthropic.
+RUN dnf install -y gcc libxml2-devel libxslt-devel && dnf clean all
+
+COPY requirements.txt ${LAMBDA_TASK_ROOT}/
+RUN pip install --no-cache-dir -r ${LAMBDA_TASK_ROOT}/requirements.txt
+
+COPY pipeline/ ${LAMBDA_TASK_ROOT}/pipeline/
+COPY jobs/ ${LAMBDA_TASK_ROOT}/jobs/
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+CMD ["jobs.lambda_simplifier.lambda_handler"]

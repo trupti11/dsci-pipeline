@@ -1,0 +1,1486 @@
+# DSCIai DHS Law Sources Registry — v2 (Lazy Simplification Architecture)
+#
+# Source kinds:
+#   ecfr_part       - Pull from eCFR API: https://www.ecfr.gov/api/versioner/v1/
+#   federal_register - Pull change notices from federalregister.gov/api/v1/
+#   pdf_direct      - Direct PDF URL; fetch as-is
+#   html_scrape     - Scrape HTML page; extract text
+#   openstates      - Pull bill text via OpenStates v3 API (state)
+#   legiscan        - Pull bill text via LegiScan API (state + Congress)
+#   courtlistener   - Federal/state case law via free CourtListener REST v3
+#   westlaw         - Westlaw via Thomson Reuters Legal API (REQUIRES PAID CONTRACT)
+#
+# All entries include `jurisdiction_code` matching the `jurisdictions` table.
+#
+# About the two new bill-tracking sources:
+#
+#   OpenStates v3:
+#     - Free, 500 requests/day on the standard key
+#     - Standardizes across all 50 states + DC + PR
+#     - Sometimes lags state legislatures by 1–3 days
+#
+#   LegiScan:
+#     - Free public tier: 30,000 queries/month
+#     - Paid Pull tier: 100K–250K queries/month
+#     - Often fresher than OpenStates on niche bills
+#     - Use both: cross-reference for highest reliability
+#
+# About case law:
+#
+#   CourtListener (free):
+#     - Best free option for federal + state court opinions
+#     - API: https://www.courtlistener.com/api/rest/v3/
+#     - Free key, generous rate limits
+#
+#   Westlaw / Thomson Reuters (paid):
+#     - The catalog at developers.thomsonreuters.com/pages/api-catalog requires
+#       an active Westlaw contract to access. Pricing starts ~$78-381/mo for an
+#       individual seat; commercial API access is typically thousands per
+#       month and negotiated through enterprise sales.
+#     - If you have a contract, set WESTLAW_API_KEY in .env and the entries
+#       below will activate. Otherwise they are skipped at runtime.
+#     - For DSCIai's current scale, CourtListener + Cornell LII + Justia
+#       cover ~90% of what Westlaw would give you, for $0/mo.
+
+# ============================================================================
+# FEDERAL
+# ============================================================================
+
+federal:
+  # ---- DOT umbrella ----
+  - jurisdiction_code: DOT_general
+    name: "49 CFR Part 40 — Procedures for Transportation Workplace Drug & Alcohol Testing"
+    kind: ecfr_part
+    title: 49
+    part: 40
+    ecfr_url: https://www.ecfr.gov/current/title-49/subtitle-A/part-40
+    govinfo_pdf: https://www.govinfo.gov/content/pkg/CFR-2024-title49-vol1/pdf/CFR-2024-title49-vol1-part40.pdf
+    poll_frequency: daily
+
+  - jurisdiction_code: DOT_general
+    name: "DOT ODAPC Best Practices for Random Drug & Alcohol Testing"
+    kind: pdf_direct
+    url: https://www.transportation.gov/sites/dot.gov/files/docs/odapc/Best_Practices_for_DOT_Random_Drug_and_Alcohol_Testing.pdf
+    poll_frequency: monthly
+
+  - jurisdiction_code: DOT_general
+    name: "DOT ODAPC Employee Handbook"
+    kind: pdf_direct
+    url: https://www.transportation.gov/sites/dot.gov/files/docs/odapc/Employee%20Handbook.pdf
+    poll_frequency: monthly
+
+  - jurisdiction_code: DOT_general
+    name: "DOT Federal Register Rulemaking"
+    kind: federal_register
+    agency_slug: transportation-department
+    keyword_filter: "drug and alcohol testing"
+    poll_frequency: daily
+
+  # ---- FMCSA — commercial motor vehicles ----
+  - jurisdiction_code: FMCSA
+    name: "49 CFR Part 382 — Controlled Substances and Alcohol Use and Testing"
+    kind: ecfr_part
+    title: 49
+    part: 382
+    ecfr_url: https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-382
+    govinfo_pdf: https://www.govinfo.gov/content/pkg/CFR-2024-title49-vol5/pdf/CFR-2024-title49-vol5-part382.pdf
+    poll_frequency: daily
+
+  - jurisdiction_code: FMCSA
+    name: "FMCSA Drug & Alcohol Clearinghouse Program"
+    kind: html_scrape
+    url: https://www.fmcsa.dot.gov/regulations/drug-alcohol-testing-program
+    poll_frequency: weekly
+
+  - jurisdiction_code: FMCSA
+    name: "FMCSA Federal Register Rulemaking"
+    kind: federal_register
+    agency_slug: federal-motor-carrier-safety-administration
+    keyword_filter: "drug and alcohol"
+    poll_frequency: daily
+
+  # ---- FAA — aviation ----
+  - jurisdiction_code: FAA
+    name: "14 CFR Part 120 — Drug and Alcohol Testing Program"
+    kind: ecfr_part
+    title: 14
+    part: 120
+    ecfr_url: https://www.ecfr.gov/current/title-14/chapter-I/subchapter-D/part-120
+    govinfo_pdf: https://www.govinfo.gov/content/pkg/CFR-2024-title14-vol3/pdf/CFR-2024-title14-vol3-part120.pdf
+    poll_frequency: daily
+
+  - jurisdiction_code: FAA
+    name: "FAA Federal Register Rulemaking"
+    kind: federal_register
+    agency_slug: federal-aviation-administration
+    keyword_filter: "drug alcohol testing"
+    poll_frequency: daily
+
+  # ---- FRA — railroads ----
+  - jurisdiction_code: FRA
+    name: "49 CFR Part 219 — Control of Alcohol and Drug Use"
+    kind: ecfr_part
+    title: 49
+    part: 219
+    ecfr_url: https://www.ecfr.gov/current/title-49/subtitle-B/chapter-II/part-219
+    govinfo_pdf: https://www.govinfo.gov/content/pkg/CFR-2024-title49-vol4/pdf/CFR-2024-title49-vol4-part219.pdf
+    poll_frequency: daily
+
+  # ---- FTA — public transit ----
+  - jurisdiction_code: FTA
+    name: "49 CFR Part 655 — Prevention of Alcohol Misuse and Prohibited Drug Use in Transit"
+    kind: ecfr_part
+    title: 49
+    part: 655
+    ecfr_url: https://www.ecfr.gov/current/title-49/subtitle-B/chapter-VI/part-655
+    govinfo_pdf: https://www.govinfo.gov/content/pkg/CFR-2024-title49-vol7/pdf/CFR-2024-title49-vol7-part655.pdf
+    poll_frequency: daily
+
+  # ---- USCG — maritime ----
+  - jurisdiction_code: USCG
+    name: "46 CFR Part 16 — Chemical Testing"
+    kind: ecfr_part
+    title: 46
+    part: 16
+    ecfr_url: https://www.ecfr.gov/current/title-46/chapter-I/subchapter-B/part-16
+    govinfo_pdf: https://www.govinfo.gov/content/pkg/CFR-2024-title46-vol1/pdf/CFR-2024-title46-vol1-part16.pdf
+    poll_frequency: daily
+
+  # ---- PHMSA — pipelines ----
+  - jurisdiction_code: PHMSA
+    name: "49 CFR Part 199 — Drug and Alcohol Testing"
+    kind: ecfr_part
+    title: 49
+    part: 199
+    ecfr_url: https://www.ecfr.gov/current/title-49/subtitle-B/chapter-I/subchapter-D/part-199
+    govinfo_pdf: https://www.govinfo.gov/content/pkg/CFR-2024-title49-vol3/pdf/CFR-2024-title49-vol3-part199.pdf
+    poll_frequency: daily
+
+  # ---- NRC — nuclear ----
+  - jurisdiction_code: NRC
+    name: "10 CFR Part 26 — Fitness for Duty Programs"
+    kind: ecfr_part
+    title: 10
+    part: 26
+    ecfr_url: https://www.ecfr.gov/current/title-10/chapter-I/part-26
+    govinfo_pdf: https://www.govinfo.gov/content/pkg/CFR-2024-title10-vol1/pdf/CFR-2024-title10-vol1-part26.pdf
+    poll_frequency: daily
+
+  # ---- SAMHSA ----
+  - jurisdiction_code: SAMHSA
+    name: "SAMHSA Mandatory Guidelines for Federal Workplace Drug Testing — Urine"
+    kind: pdf_direct
+    url: https://www.samhsa.gov/sites/default/files/workplace/urine-hhs-mandatory-guidelines-effective-october-1-2017_2.pdf
+    poll_frequency: monthly
+
+  - jurisdiction_code: SAMHSA
+    name: "SAMHSA Mandatory Guidelines — Oral Fluid"
+    kind: pdf_direct
+    url: https://www.samhsa.gov/sites/default/files/workplace/oral-fluid-hhs-mandatory-guidelines-final-published-version.pdf
+    poll_frequency: monthly
+
+  - jurisdiction_code: SAMHSA
+    name: "SAMHSA Federal Register Notices"
+    kind: federal_register
+    agency_slug: substance-abuse-and-mental-health-services-administration
+    keyword_filter: "drug testing"
+    poll_frequency: daily
+
+  # ---- EEOC ----
+  - jurisdiction_code: EEOC
+    name: "EEOC Enforcement Guidance: Pre-employment Disability-Related Questions"
+    kind: html_scrape
+    url: https://www.eeoc.gov/laws/guidance/enforcement-guidance-preemployment-disability-related-questions-and-medical
+    poll_frequency: monthly
+
+  - jurisdiction_code: EEOC
+    name: "EEOC ADA & Drug/Alcohol Use Guidance"
+    kind: html_scrape
+    url: https://www.eeoc.gov/laws/guidance/use-codeine-oxycodone-and-other-opioids-information-employees
+    poll_frequency: monthly
+
+  # ---- Federal case law (CourtListener — free) ----
+  - jurisdiction_code: FED_CASELAW
+    name: "Federal Court Opinions — drug testing employment"
+    kind: courtlistener
+    query: "drug testing AND employment"
+    court_filter: "scotus,ca1,ca2,ca3,ca4,ca5,ca6,ca7,ca8,ca9,ca10,ca11,cadc,cafc"
+    poll_frequency: weekly
+
+  # ---- Westlaw (optional — requires paid contract) ----
+  # Uncomment if you have a Westlaw / Thomson Reuters Legal API contract.
+  # - jurisdiction_code: FED_CASELAW
+  #   name: "Westlaw — DOT drug testing case law"
+  #   kind: westlaw
+  #   db: "ALLFEDS"
+  #   query: "drug testing /p (employer or employee) & DOT or FMCSA"
+  #   poll_frequency: weekly
+
+# ============================================================================
+# STATES — every state has at least one official statute URL + OpenStates +
+# LegiScan entries. State case law is added via CourtListener at the state level.
+#
+# URL conventions:
+#   - When the state legislature has stable, citable HTML URLs (most do),
+#     we use those directly.
+#   - When the official URL is volatile or session-based, we use Justia
+#     (https://law.justia.com/codes/{state}/) which has stable URLs and
+#     keeps current/historical versions.
+#   - Cornell LII is used for federal preemption cross-reference; state
+#     coverage there is incomplete.
+# ============================================================================
+
+states:
+  # ============================================================================
+  # ALABAMA — Code of Alabama § 25-5-330 et seq. (Drug-Free Workplace)
+  # ============================================================================
+  - jurisdiction_code: AL
+    name: "Code of Alabama § 25-5-330 et seq. — Drug-Free Workplace Program"
+    kind: html_scrape
+    url: https://law.justia.com/codes/alabama/title-25/chapter-5/article-13/
+    poll_frequency: weekly
+
+  - jurisdiction_code: AL
+    name: "Alabama drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:al/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: AL
+    name: "Alabama drug testing bills (LegiScan)"
+    kind: legiscan
+    state: AL
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # ALASKA — AS 23.10.600 et seq.
+  # ============================================================================
+  - jurisdiction_code: AK
+    name: "Alaska Stat. § 23.10.600 et seq. — Drug Testing"
+    kind: html_scrape
+    url: https://law.justia.com/codes/alaska/title-23/chapter-23-10/article-10/
+    poll_frequency: weekly
+
+  - jurisdiction_code: AK
+    name: "Alaska drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ak/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: AK
+    name: "Alaska drug testing bills (LegiScan)"
+    kind: legiscan
+    state: AK
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # ARIZONA — A.R.S. § 23-493 et seq.
+  # ============================================================================
+  - jurisdiction_code: AZ
+    name: "A.R.S. § 23-493 et seq. — Drug Testing of Employees"
+    kind: html_scrape
+    url: https://www.azleg.gov/arsDetail/?title=23
+    poll_frequency: weekly
+
+  - jurisdiction_code: AZ
+    name: "Arizona Medical Marijuana Act employer provisions (A.R.S. § 36-2813)"
+    kind: html_scrape
+    url: https://law.justia.com/codes/arizona/title-36/section-36-2813/
+    poll_frequency: weekly
+
+  - jurisdiction_code: AZ
+    name: "Arizona drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:az/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: AZ
+    name: "Arizona drug testing bills (LegiScan)"
+    kind: legiscan
+    state: AZ
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # ARKANSAS — Ark. Code § 11-14-101 et seq. (Drug-Free Workplace Act)
+  # ============================================================================
+  - jurisdiction_code: AR
+    name: "Ark. Code § 11-14-101 et seq. — Drug-Free Workplace Act"
+    kind: html_scrape
+    url: https://law.justia.com/codes/arkansas/title-11/subtitle-2/chapter-14/
+    poll_frequency: weekly
+
+  - jurisdiction_code: AR
+    name: "Arkansas drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ar/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: AR
+    name: "Arkansas drug testing bills (LegiScan)"
+    kind: legiscan
+    state: AR
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # CALIFORNIA — No specific drug testing statute; AB 2188 (off-duty cannabis use)
+  # plus Lab. Code § 96(k) and Cal. Const. art. I § 1
+  # ============================================================================
+  - jurisdiction_code: CA
+    name: "Cal. Gov. Code § 12954 — Off-Duty Cannabis Use Discrimination"
+    kind: html_scrape
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=12954
+    poll_frequency: weekly
+
+  - jurisdiction_code: CA
+    name: "Cal. Lab. Code § 96 — Employee Off-Duty Conduct"
+    kind: html_scrape
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=96
+    poll_frequency: weekly
+
+  - jurisdiction_code: CA
+    name: "California drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ca/government
+    query: "employment drug testing cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: CA
+    name: "California drug testing bills (LegiScan)"
+    kind: legiscan
+    state: CA
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  # ============================================================================
+  # COLORADO — C.R.S. § 8-2-130 (off-duty cannabis); § 24-34-402.5 (lawful activities)
+  # ============================================================================
+  - jurisdiction_code: CO
+    name: "C.R.S. § 8-2-130 — Off-Duty Cannabis Use"
+    kind: html_scrape
+    url: https://law.justia.com/codes/colorado/title-8/labor-relations-1/article-2/section-8-2-130/
+    poll_frequency: weekly
+
+  - jurisdiction_code: CO
+    name: "C.R.S. § 24-34-402.5 — Lawful Off-Duty Activities"
+    kind: html_scrape
+    url: https://law.justia.com/codes/colorado/title-24/state-government/article-34/part-4/section-24-34-402-5/
+    poll_frequency: weekly
+
+  - jurisdiction_code: CO
+    name: "Colorado drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:co/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: CO
+    name: "Colorado drug testing bills (LegiScan)"
+    kind: legiscan
+    state: CO
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # CONNECTICUT — Conn. Gen. Stat. § 31-51t et seq.
+  # ============================================================================
+  - jurisdiction_code: CT
+    name: "Conn. Gen. Stat. § 31-51t et seq. — Urinalysis Drug Testing"
+    kind: html_scrape
+    url: https://law.justia.com/codes/connecticut/title-31/chapter-557/section-31-51t/
+    poll_frequency: weekly
+
+  - jurisdiction_code: CT
+    name: "Connecticut drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ct/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: CT
+    name: "Connecticut drug testing bills (LegiScan)"
+    kind: legiscan
+    state: CT
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # DELAWARE — 19 Del.C. § 4901A et seq.
+  # ============================================================================
+  - jurisdiction_code: DE
+    name: "19 Del.C. § 4901A et seq. — Drug-Free Workplace Program"
+    kind: html_scrape
+    url: https://law.justia.com/codes/delaware/title-19/
+    poll_frequency: weekly
+
+  - jurisdiction_code: DE
+    name: "Delaware drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:de/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: DE
+    name: "Delaware drug testing bills (LegiScan)"
+    kind: legiscan
+    state: DE
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # DISTRICT OF COLUMBIA — D.C. Code § 7-1671.01 et seq. (Medical Marijuana)
+  # ============================================================================
+  - jurisdiction_code: DC
+    name: "D.C. Code § 32-931 — Pre-Employment Marijuana Testing Restrictions"
+    kind: html_scrape
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/32-931
+    poll_frequency: weekly
+
+  - jurisdiction_code: DC
+    name: "DC drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/district:dc/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  # ============================================================================
+  # FLORIDA — Fla. Stat. § 440.101 et seq.
+  # ============================================================================
+  - jurisdiction_code: FL
+    name: "Fla. Stat. § 440.101 — Drug-Free Workplace Program"
+    kind: html_scrape
+    url: http://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0440/Sections/0440.101.html
+    poll_frequency: weekly
+
+  - jurisdiction_code: FL
+    name: "Fla. Stat. § 440.102 — Drug-Free Workplace Requirements"
+    kind: html_scrape
+    url: http://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0440/Sections/0440.102.html
+    poll_frequency: weekly
+
+  - jurisdiction_code: FL
+    name: "Florida drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:fl/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: FL
+    name: "Florida drug testing bills (LegiScan)"
+    kind: legiscan
+    state: FL
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # GEORGIA — O.C.G.A. § 34-9-410 et seq.
+  # ============================================================================
+  - jurisdiction_code: GA
+    name: "O.C.G.A. § 34-9-410 et seq. — Drug-Free Workplace Program"
+    kind: html_scrape
+    url: https://law.justia.com/codes/georgia/title-34/chapter-9/article-11/
+    poll_frequency: weekly
+
+  - jurisdiction_code: GA
+    name: "Georgia drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ga/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: GA
+    name: "Georgia drug testing bills (LegiScan)"
+    kind: legiscan
+    state: GA
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # HAWAII — HRS § 329B-1 et seq.
+  # ============================================================================
+  - jurisdiction_code: HI
+    name: "HRS § 329B — Drug and Intoxicating Liquor Testing"
+    kind: html_scrape
+    url: https://law.justia.com/codes/hawaii/title-19/chapter-329b/
+    poll_frequency: weekly
+
+  - jurisdiction_code: HI
+    name: "Hawaii drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:hi/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: HI
+    name: "Hawaii drug testing bills (LegiScan)"
+    kind: legiscan
+    state: HI
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # IDAHO — Idaho Code § 72-1701 et seq.
+  # ============================================================================
+  - jurisdiction_code: ID
+    name: "Idaho Code § 72-1701 et seq. — Private Sector Drug-Free Workplace"
+    kind: html_scrape
+    url: https://law.justia.com/codes/idaho/title-72/chapter-17/
+    poll_frequency: weekly
+
+  - jurisdiction_code: ID
+    name: "Idaho drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:id/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: ID
+    name: "Idaho drug testing bills (LegiScan)"
+    kind: legiscan
+    state: ID
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # ILLINOIS — 820 ILCS 55/ (Right to Privacy); 410 ILCS 705/ (Cannabis Reg)
+  # ============================================================================
+  - jurisdiction_code: IL
+    name: "820 ILCS 55 — Right to Privacy in the Workplace Act"
+    kind: html_scrape
+    url: https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=2470
+    poll_frequency: weekly
+
+  - jurisdiction_code: IL
+    name: "410 ILCS 705/10-50 — Cannabis Regulation Employer Rights"
+    kind: html_scrape
+    url: https://www.ilga.gov/legislation/ilcs/ilcs5.asp?ActID=3992
+    poll_frequency: weekly
+
+  - jurisdiction_code: IL
+    name: "Illinois drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:il/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: IL
+    name: "Illinois drug testing bills (LegiScan)"
+    kind: legiscan
+    state: IL
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # INDIANA — Ind. Code § 22-9-5-25
+  # ============================================================================
+  - jurisdiction_code: IN
+    name: "Ind. Code § 22-9-5-25 — ADA Compliance / Drug Testing"
+    kind: html_scrape
+    url: https://law.justia.com/codes/indiana/title-22/article-9/chapter-5/
+    poll_frequency: weekly
+
+  - jurisdiction_code: IN
+    name: "Indiana drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:in/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: IN
+    name: "Indiana drug testing bills (LegiScan)"
+    kind: legiscan
+    state: IN
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # IOWA — Iowa Code § 730.5
+  # ============================================================================
+  - jurisdiction_code: IA
+    name: "Iowa Code § 730.5 — Private Sector Drug-Free Workplaces"
+    kind: html_scrape
+    url: https://www.legis.iowa.gov/docs/code/730.5.pdf
+    poll_frequency: weekly
+
+  - jurisdiction_code: IA
+    name: "Iowa drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ia/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: IA
+    name: "Iowa drug testing bills (LegiScan)"
+    kind: legiscan
+    state: IA
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # KANSAS — KSA § 44-1009 et seq.
+  # ============================================================================
+  - jurisdiction_code: KS
+    name: "KSA § 44-1009 — Drug Testing Disability Claims"
+    kind: html_scrape
+    url: https://law.justia.com/codes/kansas/2024/chapter-44/article-10/section-44-1009/
+    poll_frequency: weekly
+
+  - jurisdiction_code: KS
+    name: "Kansas drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ks/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: KS
+    name: "Kansas drug testing bills (LegiScan)"
+    kind: legiscan
+    state: KS
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # KENTUCKY — KRS § 304.13-167 (workers comp premium discount)
+  # ============================================================================
+  - jurisdiction_code: KY
+    name: "KRS § 304.13-167 — Workers Comp Drug-Free Workplace Discount"
+    kind: html_scrape
+    url: https://law.justia.com/codes/kentucky/2023/chapter-304/subtitle-13/
+    poll_frequency: weekly
+
+  - jurisdiction_code: KY
+    name: "Kentucky drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ky/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: KY
+    name: "Kentucky drug testing bills (LegiScan)"
+    kind: legiscan
+    state: KY
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # LOUISIANA — La. R.S. § 49:1001 et seq.
+  # ============================================================================
+  - jurisdiction_code: LA
+    name: "La. R.S. § 49:1001 et seq. — Drug Testing of Employees"
+    kind: html_scrape
+    url: https://law.justia.com/codes/louisiana/revised-statutes/title-49/rs-49-1001/
+    poll_frequency: weekly
+
+  - jurisdiction_code: LA
+    name: "Louisiana drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:la/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: LA
+    name: "Louisiana drug testing bills (LegiScan)"
+    kind: legiscan
+    state: LA
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # MAINE — 26 M.R.S.A. § 681 et seq. (Substance Use Testing Law)
+  # ============================================================================
+  - jurisdiction_code: ME
+    name: "26 M.R.S.A. § 681 et seq. — Substance Use Testing"
+    kind: html_scrape
+    url: https://www.mainelegislature.org/legis/statutes/26/title26ch7sec0.html
+    poll_frequency: weekly
+
+  - jurisdiction_code: ME
+    name: "Maine drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:me/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: ME
+    name: "Maine drug testing bills (LegiScan)"
+    kind: legiscan
+    state: ME
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # MARYLAND — Md. Code, Health-Gen. § 17-214
+  # ============================================================================
+  - jurisdiction_code: MD
+    name: "Md. Code Health-Gen § 17-214 — Drug Testing in Employment"
+    kind: html_scrape
+    url: https://law.justia.com/codes/maryland/2023/health-general/title-17/subtitle-2/section-17-214/
+    poll_frequency: weekly
+
+  - jurisdiction_code: MD
+    name: "Maryland drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:md/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: MD
+    name: "Maryland drug testing bills (LegiScan)"
+    kind: legiscan
+    state: MD
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # MASSACHUSETTS — Mostly common law; M.G.L. c. 149 § 159B
+  # ============================================================================
+  - jurisdiction_code: MA
+    name: "M.G.L. c. 149 § 19B — Lie Detector Tests as Condition of Employment"
+    kind: html_scrape
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter149/Section19B
+    poll_frequency: weekly
+
+  - jurisdiction_code: MA
+    name: "M.G.L. c. 94G § 2 — Marijuana Employer Provisions"
+    kind: html_scrape
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXV/Chapter94G/Section2
+    poll_frequency: weekly
+
+  - jurisdiction_code: MA
+    name: "Massachusetts drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ma/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: MA
+    name: "Massachusetts drug testing bills (LegiScan)"
+    kind: legiscan
+    state: MA
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # MICHIGAN — MCL § 333.27954 (MRTMA employer protections)
+  # ============================================================================
+  - jurisdiction_code: MI
+    name: "MCL § 333.27954 — Marihuana Reg & Tax Act Employer Provisions"
+    kind: html_scrape
+    url: https://www.legislature.mi.gov/(S(20211007150000))/mileg.aspx?page=getObject&objectName=mcl-333-27954
+    poll_frequency: weekly
+
+  - jurisdiction_code: MI
+    name: "Michigan drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:mi/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: MI
+    name: "Michigan drug testing bills (LegiScan)"
+    kind: legiscan
+    state: MI
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # MINNESOTA — Minn. Stat. § 181.950 et seq. (DATWA — Drug & Alcohol Testing in the Workplace Act)
+  # ============================================================================
+  - jurisdiction_code: MN
+    name: "Minn. Stat. § 181.950 — DATWA Definitions"
+    kind: html_scrape
+    url: https://www.revisor.mn.gov/statutes/cite/181.950
+    poll_frequency: weekly
+
+  - jurisdiction_code: MN
+    name: "Minn. Stat. § 181.951 — DATWA Authorized Drug & Alcohol Testing"
+    kind: html_scrape
+    url: https://www.revisor.mn.gov/statutes/cite/181.951
+    poll_frequency: weekly
+
+  - jurisdiction_code: MN
+    name: "Minn. Stat. § 181.953 — DATWA Reliability & Fairness Safeguards"
+    kind: html_scrape
+    url: https://www.revisor.mn.gov/statutes/cite/181.953
+    poll_frequency: weekly
+
+  - jurisdiction_code: MN
+    name: "Minnesota drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:mn/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: MN
+    name: "Minnesota drug testing bills (LegiScan)"
+    kind: legiscan
+    state: MN
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # MISSISSIPPI — Miss. Code § 71-7-1 et seq.
+  # ============================================================================
+  - jurisdiction_code: MS
+    name: "Miss. Code § 71-7-1 et seq. — Drug & Alcohol Testing"
+    kind: html_scrape
+    url: https://law.justia.com/codes/mississippi/title-71/chapter-7/
+    poll_frequency: weekly
+
+  - jurisdiction_code: MS
+    name: "Mississippi drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ms/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: MS
+    name: "Mississippi drug testing bills (LegiScan)"
+    kind: legiscan
+    state: MS
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # MISSOURI — Mo. Rev. Stat. § 287.020 (workers comp drug testing)
+  # ============================================================================
+  - jurisdiction_code: MO
+    name: "Mo. Rev. Stat. § 287.020 — Workers Comp Definitions / Drug Testing"
+    kind: html_scrape
+    url: https://revisor.mo.gov/main/OneSection.aspx?section=287.020
+    poll_frequency: weekly
+
+  - jurisdiction_code: MO
+    name: "Missouri drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:mo/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: MO
+    name: "Missouri drug testing bills (LegiScan)"
+    kind: legiscan
+    state: MO
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # MONTANA — Mont. Code § 39-2-205 et seq. (Workforce Drug & Alcohol Testing Act)
+  # ============================================================================
+  - jurisdiction_code: MT
+    name: "Mont. Code § 39-2-205 et seq. — Workforce Drug & Alcohol Testing Act"
+    kind: html_scrape
+    url: https://leg.mt.gov/bills/mca/title_0390/chapter_0020/part_0020/sections_index.html
+    poll_frequency: weekly
+
+  - jurisdiction_code: MT
+    name: "Montana drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:mt/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: MT
+    name: "Montana drug testing bills (LegiScan)"
+    kind: legiscan
+    state: MT
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # NEBRASKA — Neb. Rev. Stat. § 48-1901 et seq.
+  # ============================================================================
+  - jurisdiction_code: NE
+    name: "Neb. Rev. Stat. § 48-1901 et seq. — Drug Testing"
+    kind: html_scrape
+    url: https://nebraskalegislature.gov/laws/browse-chapters.php?chapter=48
+    poll_frequency: weekly
+
+  - jurisdiction_code: NE
+    name: "Nebraska drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ne/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: NE
+    name: "Nebraska drug testing bills (LegiScan)"
+    kind: legiscan
+    state: NE
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # NEVADA — N.R.S. § 613.132 (cannabis pre-employment limitation)
+  # ============================================================================
+  - jurisdiction_code: NV
+    name: "N.R.S. § 613.132 — Pre-Employment Marijuana Testing"
+    kind: html_scrape
+    url: https://www.leg.state.nv.us/NRS/NRS-613.html#NRS613Sec132
+    poll_frequency: weekly
+
+  - jurisdiction_code: NV
+    name: "Nevada drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:nv/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: NV
+    name: "Nevada drug testing bills (LegiScan)"
+    kind: legiscan
+    state: NV
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # NEW HAMPSHIRE — Limited statutory framework; track bills closely
+  # ============================================================================
+  - jurisdiction_code: NH
+    name: "N.H. RSA Title XXIII Labor — overview"
+    kind: html_scrape
+    url: https://www.gencourt.state.nh.us/rsa/html/NHTOC/NHTOC-XXIII.htm
+    poll_frequency: weekly
+
+  - jurisdiction_code: NH
+    name: "New Hampshire drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:nh/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: NH
+    name: "New Hampshire drug testing bills (LegiScan)"
+    kind: legiscan
+    state: NH
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # NEW JERSEY — N.J.S.A. § 24:6I-52 (CREAMM Act employer rights)
+  # ============================================================================
+  - jurisdiction_code: NJ
+    name: "N.J.S.A. § 24:6I-52 — CREAMM Act Employer Rights"
+    kind: html_scrape
+    url: https://law.justia.com/codes/new-jersey/title-24/section-24-6i-52/
+    poll_frequency: weekly
+
+  - jurisdiction_code: NJ
+    name: "New Jersey drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:nj/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: NJ
+    name: "New Jersey drug testing bills (LegiScan)"
+    kind: legiscan
+    state: NJ
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # NEW MEXICO — N.M.S.A. § 26-2C-1 et seq. (Cannabis Regulation Act)
+  # ============================================================================
+  - jurisdiction_code: NM
+    name: "N.M.S.A. § 26-2C — Cannabis Regulation Act"
+    kind: html_scrape
+    url: https://law.justia.com/codes/new-mexico/chapter-26/article-2c/
+    poll_frequency: weekly
+
+  - jurisdiction_code: NM
+    name: "New Mexico drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:nm/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: NM
+    name: "New Mexico drug testing bills (LegiScan)"
+    kind: legiscan
+    state: NM
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # NEW YORK — N.Y. Lab. Law § 201-d
+  # ============================================================================
+  - jurisdiction_code: NY
+    name: "N.Y. Lab. Law § 201-d — Lawful Discriminatory Practices"
+    kind: html_scrape
+    url: https://www.nysenate.gov/legislation/laws/LAB/201-D
+    poll_frequency: weekly
+
+  - jurisdiction_code: NY
+    name: "NYC Admin Code § 8-107(31) — Pre-Employment Cannabis Testing"
+    kind: html_scrape
+    url: https://www.nyc.gov/site/cchr/law/marijuana-testing.page
+    poll_frequency: weekly
+
+  - jurisdiction_code: NY
+    name: "New York drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ny/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: NY
+    name: "New York drug testing bills (LegiScan)"
+    kind: legiscan
+    state: NY
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # NORTH CAROLINA — N.C.G.S. § 95-230 et seq.
+  # ============================================================================
+  - jurisdiction_code: NC
+    name: "N.C.G.S. § 95-230 et seq. — Controlled Substance Examination Regulation Act"
+    kind: html_scrape
+    url: https://law.justia.com/codes/north-carolina/chapter-95/article-20/
+    poll_frequency: weekly
+
+  - jurisdiction_code: NC
+    name: "North Carolina drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:nc/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: NC
+    name: "North Carolina drug testing bills (LegiScan)"
+    kind: legiscan
+    state: NC
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # NORTH DAKOTA — N.D.C.C. § 65-01-11 et seq.
+  # ============================================================================
+  - jurisdiction_code: ND
+    name: "N.D.C.C. § 65-01-11 — Workers Comp / Drug Testing"
+    kind: html_scrape
+    url: https://law.justia.com/codes/north-dakota/title-65/chapter-65-01/section-65-01-11/
+    poll_frequency: weekly
+
+  - jurisdiction_code: ND
+    name: "North Dakota drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:nd/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: ND
+    name: "North Dakota drug testing bills (LegiScan)"
+    kind: legiscan
+    state: ND
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # OHIO — Ohio Rev. Code § 4123.54; § 3796 (medical marijuana employer protection)
+  # ============================================================================
+  - jurisdiction_code: OH
+    name: "Ohio Rev. Code § 4123.54 — Workers Comp Drug Testing"
+    kind: html_scrape
+    url: https://codes.ohio.gov/ohio-revised-code/section-4123.54
+    poll_frequency: weekly
+
+  - jurisdiction_code: OH
+    name: "Ohio Rev. Code § 3796.28 — Medical Marijuana Employer Provisions"
+    kind: html_scrape
+    url: https://codes.ohio.gov/ohio-revised-code/section-3796.28
+    poll_frequency: weekly
+
+  - jurisdiction_code: OH
+    name: "Ohio drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:oh/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: OH
+    name: "Ohio drug testing bills (LegiScan)"
+    kind: legiscan
+    state: OH
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # OKLAHOMA — Okla. Stat. tit. 40 § 551 et seq.
+  # ============================================================================
+  - jurisdiction_code: OK
+    name: "Okla. Stat. tit. 40 § 551 et seq. — Standards for Workplace Drug & Alcohol Testing Act"
+    kind: html_scrape
+    url: https://law.justia.com/codes/oklahoma/title-40/section-40-551/
+    poll_frequency: weekly
+
+  - jurisdiction_code: OK
+    name: "Oklahoma drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ok/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: OK
+    name: "Oklahoma drug testing bills (LegiScan)"
+    kind: legiscan
+    state: OK
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # OREGON — ORS § 659A.300; § 475C.085 (cannabis employer protection)
+  # ============================================================================
+  - jurisdiction_code: OR
+    name: "ORS § 659A.300 — Prohibited Conduct by Employer"
+    kind: html_scrape
+    url: https://oregon.public.law/statutes/ors_659A.300
+    poll_frequency: weekly
+
+  - jurisdiction_code: OR
+    name: "ORS § 475C.085 — Cannabis Employer Provisions"
+    kind: html_scrape
+    url: https://oregon.public.law/statutes/ors_475C.085
+    poll_frequency: weekly
+
+  - jurisdiction_code: OR
+    name: "Oregon drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:or/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: OR
+    name: "Oregon drug testing bills (LegiScan)"
+    kind: legiscan
+    state: OR
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # PENNSYLVANIA — 35 P.S. § 10231.2103 (Medical Marijuana Act)
+  # ============================================================================
+  - jurisdiction_code: PA
+    name: "35 P.S. § 10231.2103 — Medical Marijuana Act Employer Provisions"
+    kind: html_scrape
+    url: https://www.legis.state.pa.us/cfdocs/legis/LI/uconsCheck.cfm?txtType=HTM&yr=2016&sessInd=0&smthLwInd=0&act=16&chpt=21
+    poll_frequency: weekly
+
+  - jurisdiction_code: PA
+    name: "Pennsylvania drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:pa/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: PA
+    name: "Pennsylvania drug testing bills (LegiScan)"
+    kind: legiscan
+    state: PA
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # RHODE ISLAND — R.I. Gen. Laws § 28-6.5-1 et seq.
+  # ============================================================================
+  - jurisdiction_code: RI
+    name: "R.I. Gen. Laws § 28-6.5-1 et seq. — Drug Testing"
+    kind: html_scrape
+    url: http://webserver.rilegislature.gov/Statutes/TITLE28/28-6.5/INDEX.htm
+    poll_frequency: weekly
+
+  - jurisdiction_code: RI
+    name: "Rhode Island drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ri/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: RI
+    name: "Rhode Island drug testing bills (LegiScan)"
+    kind: legiscan
+    state: RI
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # SOUTH CAROLINA — S.C. Code § 41-1-15 (workers comp drug-free workplace)
+  # ============================================================================
+  - jurisdiction_code: SC
+    name: "S.C. Code § 41-1-15 — Drug Prevention in the Workplace"
+    kind: html_scrape
+    url: https://www.scstatehouse.gov/code/t41c001.php
+    poll_frequency: weekly
+
+  - jurisdiction_code: SC
+    name: "South Carolina drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:sc/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: SC
+    name: "South Carolina drug testing bills (LegiScan)"
+    kind: legiscan
+    state: SC
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # SOUTH DAKOTA — S.D.C.L. § 60-11-2
+  # ============================================================================
+  - jurisdiction_code: SD
+    name: "S.D.C.L. § 60-11-2 — Drug Testing Employment"
+    kind: html_scrape
+    url: https://sdlegislature.gov/Statutes/60-11
+    poll_frequency: weekly
+
+  - jurisdiction_code: SD
+    name: "South Dakota drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:sd/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: SD
+    name: "South Dakota drug testing bills (LegiScan)"
+    kind: legiscan
+    state: SD
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # TENNESSEE — T.C.A. § 50-9-101 et seq. (Drug-Free Workplace Program)
+  # ============================================================================
+  - jurisdiction_code: TN
+    name: "T.C.A. § 50-9-101 et seq. — Drug-Free Workplace Program"
+    kind: html_scrape
+    url: https://law.justia.com/codes/tennessee/title-50/chapter-9/
+    poll_frequency: weekly
+
+  - jurisdiction_code: TN
+    name: "Tennessee drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:tn/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: TN
+    name: "Tennessee drug testing bills (LegiScan)"
+    kind: legiscan
+    state: TN
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # TEXAS — Tex. Lab. Code § 411.091 et seq.
+  # ============================================================================
+  - jurisdiction_code: TX
+    name: "Tex. Lab. Code § 411.091 et seq. — Workplace Drug Testing"
+    kind: html_scrape
+    url: https://statutes.capitol.texas.gov/Docs/LA/htm/LA.411.htm
+    poll_frequency: weekly
+
+  - jurisdiction_code: TX
+    name: "Texas drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:tx/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: TX
+    name: "Texas drug testing bills (LegiScan)"
+    kind: legiscan
+    state: TX
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # UTAH — Utah Code § 34-38-1 et seq.
+  # ============================================================================
+  - jurisdiction_code: UT
+    name: "Utah Code § 34-38 — Drug and Alcohol Testing"
+    kind: html_scrape
+    url: https://le.utah.gov/xcode/Title34/Chapter38/34-38.html
+    poll_frequency: weekly
+
+  - jurisdiction_code: UT
+    name: "Utah drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:ut/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: UT
+    name: "Utah drug testing bills (LegiScan)"
+    kind: legiscan
+    state: UT
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # VERMONT — 21 V.S.A. § 511 et seq.
+  # ============================================================================
+  - jurisdiction_code: VT
+    name: "21 V.S.A. § 511 et seq. — Drug Testing in Employment"
+    kind: html_scrape
+    url: https://legislature.vermont.gov/statutes/chapter/21/005
+    poll_frequency: weekly
+
+  - jurisdiction_code: VT
+    name: "Vermont drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:vt/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: VT
+    name: "Vermont drug testing bills (LegiScan)"
+    kind: legiscan
+    state: VT
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # VIRGINIA — Va. Code § 40.1-27.4; § 4.1-1108
+  # ============================================================================
+  - jurisdiction_code: VA
+    name: "Va. Code § 40.1-27.4 — Marijuana Use by Employees"
+    kind: html_scrape
+    url: https://law.lis.virginia.gov/vacode/title40.1/chapter3/section40.1-27.4/
+    poll_frequency: weekly
+
+  - jurisdiction_code: VA
+    name: "Virginia drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:va/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: VA
+    name: "Virginia drug testing bills (LegiScan)"
+    kind: legiscan
+    state: VA
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # WASHINGTON — RCW § 49.44.240 (cannabis pre-employment); RCW § 51.12.085
+  # ============================================================================
+  - jurisdiction_code: WA
+    name: "RCW 49.44.240 — Marijuana / Pre-employment Testing"
+    kind: pdf_direct
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=49.44.240&pdf=true
+    poll_frequency: weekly
+
+  - jurisdiction_code: WA
+    name: "RCW 51.12.085 — Drug-Free Workplace (Workers Comp)"
+    kind: html_scrape
+    url: https://app.leg.wa.gov/RCW/default.aspx?cite=51.12.085
+    poll_frequency: weekly
+
+  - jurisdiction_code: WA
+    name: "Washington drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:wa/government
+    query: "drug testing workplace cannabis"
+    poll_frequency: daily
+
+  - jurisdiction_code: WA
+    name: "Washington drug testing bills (LegiScan)"
+    kind: legiscan
+    state: WA
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # WEST VIRGINIA — W.Va. Code § 21-3E-1 et seq. (Safer Workplace Act)
+  # ============================================================================
+  - jurisdiction_code: WV
+    name: "W.Va. Code § 21-3E — Safer Workplace Act"
+    kind: html_scrape
+    url: https://code.wvlegislature.gov/21-3E/
+    poll_frequency: weekly
+
+  - jurisdiction_code: WV
+    name: "West Virginia drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:wv/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: WV
+    name: "West Virginia drug testing bills (LegiScan)"
+    kind: legiscan
+    state: WV
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # WISCONSIN — Wis. Stat. § 103.503
+  # ============================================================================
+  - jurisdiction_code: WI
+    name: "Wis. Stat. § 103.503 — Substance Abuse Prevention Programs"
+    kind: html_scrape
+    url: https://docs.legis.wisconsin.gov/statutes/statutes/103/503
+    poll_frequency: weekly
+
+  - jurisdiction_code: WI
+    name: "Wisconsin drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:wi/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: WI
+    name: "Wisconsin drug testing bills (LegiScan)"
+    kind: legiscan
+    state: WI
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+  # ============================================================================
+  # WYOMING — Wyo. Stat. § 27-14-201
+  # ============================================================================
+  - jurisdiction_code: WY
+    name: "Wyo. Stat. § 27-14-201 — Workers Comp / Drug Testing"
+    kind: html_scrape
+    url: https://law.justia.com/codes/wyoming/title-27/chapter-14/article-2/section-27-14-201/
+    poll_frequency: weekly
+
+  - jurisdiction_code: WY
+    name: "Wyoming drug testing bills (OpenStates)"
+    kind: openstates
+    jurisdiction: ocd-jurisdiction/country:us/state:wy/government
+    query: "drug testing workplace employment"
+    poll_frequency: daily
+
+  - jurisdiction_code: WY
+    name: "Wyoming drug testing bills (LegiScan)"
+    kind: legiscan
+    state: WY
+    query: "drug testing workplace"
+    poll_frequency: daily
+
+# ============================================================================
+# Cross-cutting reference (URLs used by simplifier prompts, not scraped)
+# ============================================================================
+
+reference:
+  cornell_lii_root: https://www.law.cornell.edu/uscode/text/
+  justia_state_root: https://law.justia.com/codes/
+  caselaw_access_api: https://api.case.law/v1/
+  courtlistener_api: https://www.courtlistener.com/api/rest/v3/
+  regulations_gov_api: https://api.regulations.gov/v4/
+  norml_state_pages: https://norml.org/laws/
+  mpp_state_pages: https://www.mpp.org/states/
+  thomson_reuters_catalog: https://developers.thomsonreuters.com/pages/api-catalog
+  legiscan_api_docs: https://legiscan.com/gaits/documentation/legiscan

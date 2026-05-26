@@ -1,0 +1,25 @@
+# Lambda container image for the scheduled scraper.
+# Build:  docker build -t dsci-scraper -f deploy/Dockerfile.scraper .
+# Push:   docker tag dsci-scraper:latest <ECR_URI>:latest && docker push <ECR_URI>:latest
+
+FROM public.ecr.aws/lambda/python:3.12
+
+# System deps for PyMuPDF / lxml
+RUN dnf install -y gcc gcc-c++ libxml2-devel libxslt-devel && dnf clean all
+
+# Python deps
+COPY requirements.txt ${LAMBDA_TASK_ROOT}/
+RUN pip install --no-cache-dir -r ${LAMBDA_TASK_ROOT}/requirements.txt
+
+# Source
+COPY pipeline/ ${LAMBDA_TASK_ROOT}/pipeline/
+COPY jobs/ ${LAMBDA_TASK_ROOT}/jobs/
+COPY config/ ${LAMBDA_TASK_ROOT}/config/
+
+# Settings
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    SOURCES_YAML_PATH=/var/task/config/sources.yaml
+
+# Lambda handler
+CMD ["jobs.lambda_scraper.lambda_handler"]
