@@ -136,3 +136,9 @@ def lambda_handler(event: dict, context) -> dict:
                 "traceback": traceback.format_exc() if logging.getLogger().level <= logging.DEBUG else None,
             },
         )
+
+def handler(event, context):
+    headers = event.get("headers", {})
+    expected = os.environ["SIMPLIFIER_SHARED_SECRET"]
+    if headers.get("x-api-key") != expected:
+        return {"statusCode": 401, "body": "Unauthorized"}

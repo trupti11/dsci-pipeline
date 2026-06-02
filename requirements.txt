@@ -31,7 +31,7 @@ tiktoken==0.8.0
 langchain-text-splitters==0.3.0
 
 # Supabase
-supabase==2.10.0
+supabase>=2.15.0
 
 # AWS
 boto3==1.35.65
