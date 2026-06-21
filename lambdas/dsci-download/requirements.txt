@@ -1,0 +1,7 @@
+boto3>=1.34.0
+supabase>=2.15.0
+pypdf>=4.0.0
+pillow>=10.0.0
+reportlab>=4.0.0
+pyhanko>=0.25.0
+pyhanko-certvalidator>=0.26.0

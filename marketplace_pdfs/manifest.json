@@ -1,0 +1,20 @@
+{
+  "generated_at": "2026-06-11T17:13:16.514261+00:00",
+  "input_source": "local:_drive_downloads/OklahomaEmployersStateComplianceGuide doc1078.docx",
+  "succeeded_count": 1,
+  "failed_count": 0,
+  "failed_files": [],
+  "documents": [
+    {
+      "source_docx": "_drive_downloads/OklahomaEmployersStateComplianceGuide doc1078.docx",
+      "title": "An Employer\u2019s State Compliance Guide",
+      "pdf_path": "../marketplace_pdfs/OklahomaEmployersStateComplianceGuide doc1078.pdf",
+      "pdf_size_bytes": 823435,
+      "page_count": 32,
+      "preview_path": null,
+      "preview_pages": 0,
+      "duration_seconds": 2.31,
+      "generated_at": "2026-06-11T17:13:16.513992+00:00"
+    }
+  ]
+}

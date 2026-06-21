@@ -1,4 +1,4 @@
-#!/Users/truptirussell/code/dsci-pipeline/.venv/bin/python3.12
+#!/Users/truptirussell/code/dsci-pipeline/.venv/bin/python3.14
 
 import sys
 import json
